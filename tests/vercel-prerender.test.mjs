@@ -96,3 +96,40 @@ test("robots.txt and sitemap.xml are deployed", async () => {
   assert.match(await read("sitemap.xml"), new RegExp(`<loc>${SITE}/</loc>`));
   assert.match(await read("sitemap.xml"), new RegExp(`<loc>${SITE}/work</loc>`));
 });
+
+const servicePagesExpected = [
+  { file: "web-design-dubai.html", path: "/web-design-dubai", h1: "Web design &amp; website development in Dubai", title: /Web Design &amp; Development in Dubai/, proof: /AR Green/ },
+  { file: "mobile-app-development-dubai.html", path: "/mobile-app-development-dubai", h1: "Mobile app development in Dubai — iOS &amp; Android", title: /Mobile App Development in Dubai/, proof: /alrawdah-app\/02-home\.jpg/ },
+  { file: "ecommerce-website-development-dubai.html", path: "/ecommerce-website-development-dubai", h1: "E-commerce website development in Dubai", title: /E-commerce Website Development in Dubai/, proof: /Kifaya/ },
+];
+
+for (const page of servicePagesExpected) {
+  test(`${page.file} is a prerendered, indexable service page with matching structured data`, async () => {
+    const html = await read(page.file);
+    const root = rootMarkup(html);
+    assert.equal((root.match(/<h1[\s>]/g) ?? []).length, 1, "exactly one <h1>");
+    assert.match(root, new RegExp(`<h1[^>]*>${page.h1}</h1>`));
+    assert.match(html, page.title);
+    assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}${page.path}" />`));
+    assert.match(html, /<meta name="robots" content="index, follow/);
+    assert.match(root, page.proof);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    assert.equal(blocks.length, 1);
+    const graph = blocks[0]["@graph"];
+    const types = graph.map((node) => node["@type"]);
+    for (const type of ["WebPage", "Service", "BreadcrumbList", "FAQPage"]) assert.ok(types.includes(type), `${type} present`);
+    assert.ok(!types.includes("Person"), "Person is referenced by @id, not redefined");
+    const service = graph.find((node) => node["@type"] === "Service");
+    assert.equal(service.provider["@id"], `${SITE.replace(/\\/g, "")}/#person`);
+    // Every FAQ answer in the markup is visible on the page.
+    const faq = graph.find((node) => node["@type"] === "FAQPage");
+    assert.ok(faq.mainEntity.length >= 5);
+    for (const question of faq.mainEntity) assert.ok(root.includes(`<summary>${question.name}</summary>`), `${question.name} visible`);
+    assert.match(await read("sitemap.xml"), new RegExp(`<loc>${SITE}${page.path}</loc>`));
+  });
+}
+
+test("homepage links to every service page", async () => {
+  const root = rootMarkup(await read("index.html"));
+  for (const page of servicePagesExpected) assert.match(root, new RegExp(`href="${page.path}"`));
+});

@@ -11,11 +11,12 @@ import {
   type ProjectCategory,
 } from "./project-data";
 import { ProjectVisual } from "./project-visual";
-import { company, contact, headshot, mailtoLink, owner, profiles, routeSeo, whatsappLink } from "./site-config";
+import { company, contact, headshot, isServiceRoute, mailtoLink, owner, profiles, routeSeo, viewFromPath, whatsappLink, type RouteKey } from "./site-config";
+import { serviceList, servicePages, type ServicePage } from "./service-pages";
 import { SITE_CONTENT_ID, useModal } from "./use-modal";
 import { scrollToTarget, setScrollLock, useReveal } from "./motion";
 
-type View = "home" | "work";
+type View = RouteKey;
 type Category = "All" | ProjectCategory;
 type SectionId = "about" | "work" | "services" | "process" | "contact";
 
@@ -219,7 +220,7 @@ function SiteHeader({ view, menuOpen, scrolled, activeSection, onMenu, onCloseMe
   }, [menuOpen, onCloseMenu]);
 
   return (
-    <header className={`site-header${scrolled || view === "work" ? " is-scrolled" : ""}${menuOpen ? " menu-open" : ""}`} ref={headerRef}>
+    <header className={`site-header${scrolled || view !== "home" ? " is-scrolled" : ""}${menuOpen ? " menu-open" : ""}`} ref={headerRef}>
       <div className="header-inner">
         <a className="wordmark" href="/" aria-label={`${owner.displayName} — home`} onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); onHome(); }}>
           <span className="wordmark-mark" aria-hidden="true">MA</span>
@@ -229,7 +230,7 @@ function SiteHeader({ view, menuOpen, scrolled, activeSection, onMenu, onCloseMe
           <ul>
             {navItems.map((item) => {
               const isWork = item.id === "all-work";
-              const current = isWork ? view === "work" : view === "home" && activeSection === item.id;
+              const current = isWork ? view === "work" : item.id === "services" && isServiceRoute(view) ? true : view === "home" && activeSection === item.id;
               return (
                 <li key={item.id}>
                   <a
@@ -403,6 +404,17 @@ function ServicesSection() {
           </li>
         ))}
       </ol>
+      <ul className="service-links" data-reveal>
+        {serviceList.map((service) => (
+          <li key={service.key}>
+            <a href={service.path}>
+              <span>{service.eyebrow.split(" · ").slice(-1)[0]}</span>
+              <strong>{service.h1}</strong>
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
       <div className="stack" data-reveal>
         <h3 className="stack-title">Tools and platforms</h3>
         <div className="stack-groups">
@@ -512,6 +524,11 @@ function SiteFooter({ onHome, onWork, onSection }: { onHome: () => void; onWork:
             ))}
           </ul>
         </nav>
+        <nav aria-label="Services">
+          <ul>
+            {serviceList.map((service) => <li key={service.key}><a href={service.path}>{service.navLabel}</a></li>)}
+          </ul>
+        </nav>
         <div className="footer-contact">
           <a href={`mailto:${contact.email}`}>{contact.email}</a>
           <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{`WhatsApp · ${contact.phoneDisplay}`}</a>
@@ -615,6 +632,79 @@ function WorkView({ category, dubaiTime, onCategory, onOpen, onCopyEmail }: {
   );
 }
 
+function ServiceView({ service, dubaiTime, onOpen, onSection, onCopyEmail }: {
+  service: ServicePage;
+  dubaiTime: string;
+  onOpen: (slug: string) => void;
+  onSection: (id: SectionId) => void;
+  onCopyEmail: () => void;
+}) {
+  const proof = service.proofSlugs.map((slug) => getProject(slug)).filter((project): project is Project => Boolean(project));
+  const related = serviceList.filter((item) => item.key !== service.key);
+  return (
+    <>
+      <section className="service-hero shell" id="top" aria-labelledby="service-title">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">Home</a></li>
+            <li><a href="/#services">Services</a></li>
+            <li aria-current="page">{service.navLabel}</li>
+          </ol>
+        </nav>
+        <p className="eyebrow">{service.eyebrow}</p>
+        <h1 id="service-title">{service.h1}</h1>
+        <div className="service-intro">{service.intro.map((paragraph) => <p key={paragraph.slice(0, 32)}>{paragraph}</p>)}</div>
+        <div className="hero-ctas">
+          <a className="button button-primary button-large" href="#contact" onClick={(event) => { if (!isPlainClick(event)) return; event.preventDefault(); onSection("contact"); }}>Get a quote <Arrow /></a>
+          <a className="button button-secondary button-large" href={whatsappLink(`Hi Mohamed, I'd like to talk about ${service.serviceType.toLowerCase()}.`)} target="_blank" rel="noopener noreferrer">WhatsApp {contact.phoneDisplay}</a>
+        </div>
+      </section>
+
+      <section className="services shell" aria-labelledby="offer-title">
+        <SectionHead id="offer-title" label="What's included" title={`${service.navLabel}, from first design to launch.`} />
+        <ol className="service-grid">
+          {service.offerings.map(([title, description], index) => (
+            <li className="service" key={title} data-reveal>
+              <span className="service-num">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="work shell" aria-labelledby="proof-title">
+        <SectionHead id="proof-title" label="Recent work" title="Real projects, shown with their real status." />
+        <div className="features">{proof.map((project) => <FeaturedProject project={project} onOpen={onOpen} key={project.slug} />)}</div>
+      </section>
+
+      <ProcessSection />
+
+      <section className="faq shell" aria-labelledby="faq-title">
+        <SectionHead id="faq-title" label="Questions" title="Common questions" />
+        <div className="faq-list">
+          {service.faqs.map(([question, answer]) => (
+            <details key={question} data-reveal>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+        <nav className="related-services" aria-label="Other services">
+          <p className="eyebrow">Other services</p>
+          <ul>
+            {related.map((item) => (
+              <li key={item.key}><a href={item.path}>{item.h1} <Arrow /></a></li>
+            ))}
+          </ul>
+        </nav>
+      </section>
+
+      <ContactSection dubaiTime={dubaiTime} onCopyEmail={onCopyEmail} />
+    </>
+  );
+}
+
 /** Scroll to a section and move keyboard focus there without a second jump. */
 const focusSection = (id: string) => {
   scrollToTarget(id);
@@ -650,7 +740,7 @@ export default function Home({ initialView = "home" }: { initialView?: View }) {
   // Route, filter and case-study state all live in the URL.
   useEffect(() => {
     const syncFromUrl = () => {
-      setView(window.location.pathname.replace(/\/+$/, "") === "/work" ? "work" : "home");
+      setView(viewFromPath(window.location.pathname));
       setCategory(categoryFromSlug(new URLSearchParams(window.location.search).get("filter")));
       setSelectedSlug(readCaseSlug());
     };
@@ -711,6 +801,9 @@ export default function Home({ initialView = "home" }: { initialView?: View }) {
     if (view === "home") {
       window.history.replaceState({}, "", `/#${id}`);
       focusSection(id);
+    } else if (document.getElementById(id)) {
+      // The contact form also lives on the work and service pages: stay on the page.
+      focusSection(id);
     } else {
       navigate("home", id);
     }
@@ -769,8 +862,10 @@ export default function Home({ initialView = "home" }: { initialView?: View }) {
           onWork={() => navigate("work")}
           onSection={goToSection}
         />
-        <main id="main" className={view === "work" ? "is-work" : "is-home"} tabIndex={-1}>
-          {view === "home" ? (
+        <main id="main" className={view === "home" ? "is-home" : view === "work" ? "is-work" : "is-service"} tabIndex={-1}>
+          {isServiceRoute(view) ? (
+            <ServiceView service={servicePages[view]} dubaiTime={dubaiTime} onOpen={openCaseStudy} onSection={goToSection} onCopyEmail={copyEmail} />
+          ) : view === "home" ? (
             <HomeView dubaiTime={dubaiTime} onOpen={openCaseStudy} onWork={() => navigate("work")} onSection={goToSection} onCopyEmail={copyEmail} />
           ) : (
             <WorkView category={category} dubaiTime={dubaiTime} onCategory={changeCategory} onOpen={openCaseStudy} onCopyEmail={copyEmail} />

@@ -1,4 +1,5 @@
 import { projects } from "./project-data";
+import { serviceList, servicePages, type ServiceKey } from "./service-pages";
 
 /**
  * Single source of truth for identity, contact details and search metadata.
@@ -98,9 +99,20 @@ export const knowsAbout = [
   "SAP HANA",
 ];
 
-export type RouteKey = "home" | "work";
+export type RouteKey = "home" | "work" | ServiceKey;
 
-export const routeSeo: Record<RouteKey, { path: string; title: string; description: string; ogTitle: string }> = {
+type RouteSeo = { path: string; title: string; description: string; ogTitle: string };
+
+export const isServiceRoute = (route: RouteKey): route is ServiceKey => route in servicePages;
+
+/** Map a URL path (with or without .html / trailing slash) to its route. */
+export function viewFromPath(pathname: string): RouteKey {
+  const path = pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  if (path === "/work") return "work";
+  return serviceList.find((service) => service.path === path)?.key ?? "home";
+}
+
+export const routeSeo: Record<RouteKey, RouteSeo> = {
   home: {
     path: "/",
     title: "Mohamed Amin (real3adi) — Designer & Full-Stack Developer in Dubai",
@@ -114,6 +126,9 @@ export const routeSeo: Record<RouteKey, { path: string; title: string; descripti
     description: `${projects.length} case studies from Dubai: commerce websites, product platforms, internal tools, IT infrastructure, cybersecurity hardening and SAP Business One.`,
     ogTitle: "The work, in full — Mohamed Amin (real3adi), Dubai",
   },
+  ...(Object.fromEntries(
+    serviceList.map((service) => [service.key, { path: service.path, title: service.title, description: service.description, ogTitle: service.ogTitle }]),
+  ) as Record<ServiceKey, RouteSeo>),
 };
 
 export const ogImage = {
@@ -179,6 +194,68 @@ export function buildJsonLd(route: RouteKey = "home", modified = todayIso()) {
       },
     })),
   };
+
+  if (isServiceRoute(route)) {
+    const service = servicePages[route];
+    const url = absoluteUrl(service.path);
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": `${url}#webpage`,
+          url,
+          name: service.title,
+          description: service.description,
+          inLanguage: "en",
+          isPartOf: { "@id": ids.website },
+          about: { "@id": `${url}#service` },
+          author: person,
+          breadcrumb: { "@id": `${url}#breadcrumb` },
+          dateModified: modified,
+        },
+        {
+          "@type": "Service",
+          "@id": `${url}#service`,
+          name: service.h1,
+          serviceType: service.serviceType,
+          description: service.description,
+          url,
+          provider: person,
+          areaServed: [
+            { "@type": "City", name: "Dubai" },
+            { "@type": "Country", name: owner.countryName },
+          ],
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: service.serviceType,
+            itemListElement: service.offerings.map(([name, description]) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name, description },
+            })),
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          "@id": `${url}#breadcrumb`,
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: service.navLabel, item: url },
+          ],
+        },
+        {
+          "@type": "FAQPage",
+          "@id": `${url}#faq`,
+          mainEntity: service.faqs.map(([question, answer]) => ({
+            "@type": "Question",
+            name: question,
+            acceptedAnswer: { "@type": "Answer", text: answer },
+          })),
+        },
+        website,
+      ],
+    };
+  }
 
   if (route === "work") {
     return {
@@ -331,7 +408,7 @@ ${(Object.keys(routeSeo) as RouteKey[]).map((route) => `  <url>
     <loc>${absoluteUrl(routeSeo[route].path)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>${route === "home" ? "1.0" : "0.8"}</priority>
+    <priority>${route === "home" ? "1.0" : isServiceRoute(route) ? "0.9" : "0.8"}</priority>
   </url>`).join("\n")}
 </urlset>
 `;

@@ -11,8 +11,8 @@ const outDir = path.join(root, "vercel-dist");
 const prerenderDir = path.join(root, ".vercel-prerender");
 
 type PrerenderModule = {
-  routes: Array<{ route: "home" | "work"; file: string }>;
-  renderDocument: (template: string, route: "home" | "work") => string;
+  routes: Array<{ route: string; file: string }>;
+  renderDocument: (template: string, route: string) => string;
   robotsTxt: () => string;
   sitemapXml: () => string;
 };

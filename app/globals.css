@@ -280,6 +280,37 @@ main > section { scroll-margin-top: var(--header-h); }
 .brief-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .brief-note { color: var(--muted); font-size: 13px; }
 
+/* Links from the homepage Services section to the dedicated service pages */
+.service-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.service-links a { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: end; height: 100%; padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .2s, transform .25s var(--ease); }
+.service-links a:hover { border-color: var(--ink); transform: translateY(-2px); }
+.service-links a:hover .icon { transform: translateX(3px); color: var(--accent); }
+.service-links span { grid-column: 1 / -1; color: var(--muted); font: 500 11px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.service-links strong { color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+
+/* ==========================================================================
+   Service pages
+   ========================================================================== */
+.service-hero { display: grid; gap: 20px; padding-top: clamp(40px, 6vw, 80px); }
+.service-hero h1 { max-width: 16ch; font-size: clamp(40px, 5.6vw, 72px); letter-spacing: -.035em; line-height: 1.04; }
+.service-intro { display: grid; gap: 16px; max-width: 720px; color: var(--text); font-size: clamp(17px, 1.5vw, 19px); line-height: 1.65; }
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 14px; }
+.breadcrumb li + li::before { content: "/"; margin-right: 6px; color: var(--line-strong); }
+.breadcrumb a:hover { color: var(--ink); }
+.breadcrumb [aria-current] { color: var(--ink); }
+.faq { padding-top: var(--section-gap); }
+.faq-list { max-width: 860px; border-top: 1px solid var(--line); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list summary { display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; color: var(--ink); font-size: 18px; font-weight: 500; letter-spacing: -.01em; list-style: none; cursor: pointer; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; flex: none; color: var(--muted); font: 400 22px/1 var(--font-sans); transition: transform .25s var(--ease); }
+.faq-list details[open] summary::after { transform: rotate(45deg); }
+.faq-list details p { max-width: 720px; padding: 0 0 24px; color: var(--muted); font-size: 16px; }
+.related-services { margin-top: 56px; }
+.related-services ul { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.related-services a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink); font-size: 15px; transition: border-color .2s; }
+.related-services a:hover { border-color: var(--ink); }
+
 /* ==========================================================================
    Work page
    ========================================================================== */
@@ -346,7 +377,7 @@ main > section { scroll-margin-top: var(--header-h); }
    Footer and toast
    ========================================================================== */
 .site-footer { border-top: 1px solid var(--line); padding: 56px 0 32px; }
-.footer-inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr) minmax(0, 1fr); gap: 40px; }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .5fr) minmax(0, .8fr) minmax(0, 1fr); gap: 40px; }
 .footer-brand a { color: var(--ink); font-size: 18px; font-weight: 600; }
 .footer-brand p { max-width: 380px; margin-top: 10px; color: var(--muted); font-size: 15px; }
 .site-footer nav ul { display: grid; gap: 8px; }
@@ -396,6 +427,7 @@ main > section { scroll-margin-top: var(--header-h); }
   .index-row { grid-template-columns: 40px minmax(0, 1fr) 20px; }
   .index-cat, .index-status { display: none; }
   .footer-inner { grid-template-columns: 1fr 1fr; }
+  .service-links { grid-template-columns: 1fr; }
   .footer-brand { grid-column: 1 / -1; }
 }
 

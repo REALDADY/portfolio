@@ -1,10 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import Home from "./app/page";
+import { viewFromPath } from "./app/site-config";
 import "./app/globals.css";
 
 const container = document.getElementById("root")!;
-const initialView = window.location.pathname.replace(/\/+$/, "") === "/work" ? "work" : "home";
+const initialView = viewFromPath(window.location.pathname);
 const app = (
   <StrictMode>
     <Home initialView={initialView} />
