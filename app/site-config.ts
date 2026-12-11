@@ -21,6 +21,8 @@ export const owner = {
   /** Full name with family name, and the Arabic spelling — both shown in About. */
   fullName: "Mohamed Amin Jbari",
   arabicName: "محمد امين اجباري",
+  /** Birth year only (user-confirmed); no full date. */
+  birthYear: "2003",
   /** Visible "name (handle)" form, so the page text matches the structured data. */
   displayName: "Mohamed Amin (real3adi)",
   jobTitle: "Designer & Full-Stack Developer",
@@ -318,6 +320,7 @@ export function buildJsonLd(route: RouteKey = "home", modified = todayIso()) {
           alternateName: [owner.alternateName, owner.fullName, owner.arabicName],
           jobTitle: owner.jobTitle,
           description: personBio,
+          birthDate: owner.birthYear,
           disambiguatingDescription: `${owner.fullName} (${owner.alternateName}), a designer and full-stack developer in Dubai and co-founder of ${company.name}.`,
           url: `${SITE_URL}/`,
           image: {

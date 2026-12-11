@@ -362,6 +362,7 @@ function AboutSection() {
         <div className="about-side">
           <dl className="facts">
             <div><dt>Full name</dt><dd>{`${owner.fullName} · `}<span lang="ar" dir="rtl">{owner.arabicName}</span></dd></div>
+            <div><dt>Born</dt><dd>{owner.birthYear}</dd></div>
             <div><dt>Based in</dt><dd>Dubai, United Arab Emirates</dd></div>
             <div><dt>Company</dt><dd>{`${company.role}, `}<a href={company.url} target="_blank" rel="noopener noreferrer">{company.name}</a></dd></div>
             <div><dt>Work</dt><dd>{`${employer.role} at `}<a href={employer.url} target="_blank" rel="noopener noreferrer">{employer.legalName}</a>{` (${employer.name}) · since ${employer.since}`}</dd></div>

@@ -69,6 +69,8 @@ test("index.html is a ProfilePage whose single Person matches the visible bio", 
   assert.equal(person.alumniOf.name, "Lycée qualifiant Aoulouz");
   assert.equal(person.alumniOf.alternateName, "الثانوية التأهيلية أولوز");
   assert.equal(person.hasOccupation.name, "Software Developer");
+  assert.equal(person.birthDate, "2003");
+  assert.match(root, /<dt>Born<\/dt><dd>2003<\/dd>/);
   assert.match(root, /Lycée qualifiant Aoulouz · <span lang="ar" dir="rtl">الثانوية التأهيلية أولوز<\/span> · Morocco/);
   assert.match(root, /Software Developer at <a href="https:\/\/www\.argreen\.ae\/"[^>]*>Alrawdah Green Sweet Water L\.L\.C\.<\/a> \(AR Green\) · since 2024/);
   assert.match(person.description, /co-founder of HAAK Solutions/);
