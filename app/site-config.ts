@@ -39,6 +39,22 @@ export const company = {
   role: "Co-founder",
 } as const;
 
+/** Current employer (user-confirmed: about two years, since 2024). */
+export const employer = {
+  name: "AR Green",
+  legalName: "Alrawdah Green Sweet Water L.L.C.",
+  url: "https://www.argreen.ae/",
+  since: "2024",
+} as const;
+
+/** Education as stated by Mohamed Amin — high school only; add nothing beyond what he confirms. */
+export const education = {
+  name: "High school, Aoulouz",
+  locality: "Aoulouz",
+  country: "MA",
+  countryName: "Morocco",
+} as const;
+
 /** Third-person bio shared by the visible About section and Person.description. */
 export const personBio =
   "Mohamed Amin, known online as real3adi, is a Dubai-based designer, full-stack developer and co-founder of HAAK Solutions who designs websites and product interfaces, builds the apps and APIs behind them, and runs the infrastructure, security and SAP systems they depend on.";
@@ -300,6 +316,7 @@ export function buildJsonLd(route: RouteKey = "home", modified = todayIso()) {
           alternateName: [owner.alternateName, owner.fullName, owner.arabicName],
           jobTitle: owner.jobTitle,
           description: personBio,
+          disambiguatingDescription: `${owner.fullName} (${owner.alternateName}), a designer and full-stack developer in Dubai and co-founder of ${company.name}.`,
           url: `${SITE_URL}/`,
           image: {
             "@type": "ImageObject",
@@ -312,11 +329,14 @@ export function buildJsonLd(route: RouteKey = "home", modified = todayIso()) {
           },
           mainEntityOfPage: { "@id": ids.profilePage },
           sameAs: profiles.map((profile) => profile.url),
-          worksFor: {
-            "@type": "Organization",
-            "@id": company.id,
-            name: company.name,
-            url: company.url,
+          worksFor: [
+            { "@type": "Organization", "@id": company.id, name: company.name, url: company.url },
+            { "@type": "Organization", name: employer.name, legalName: employer.legalName, url: employer.url },
+          ],
+          alumniOf: {
+            "@type": "HighSchool",
+            name: education.name,
+            address: { "@type": "PostalAddress", addressLocality: education.locality, addressCountry: education.country },
           },
           hasOccupation: {
             "@type": "Role",

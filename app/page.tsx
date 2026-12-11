@@ -11,7 +11,7 @@ import {
   type ProjectCategory,
 } from "./project-data";
 import { ProjectVisual } from "./project-visual";
-import { company, contact, headshot, isServiceRoute, mailtoLink, owner, profiles, routeSeo, viewFromPath, whatsappLink, type RouteKey } from "./site-config";
+import { company, contact, education, employer, headshot, isServiceRoute, mailtoLink, owner, profiles, routeSeo, viewFromPath, whatsappLink, type RouteKey } from "./site-config";
 import { serviceList, servicePages, type ServicePage } from "./service-pages";
 import { SITE_CONTENT_ID, useModal } from "./use-modal";
 import { scrollToTarget, setScrollLock, useReveal } from "./motion";
@@ -364,6 +364,8 @@ function AboutSection() {
             <div><dt>Full name</dt><dd>{`${owner.fullName} · `}<span lang="ar" dir="rtl">{owner.arabicName}</span></dd></div>
             <div><dt>Based in</dt><dd>Dubai, United Arab Emirates</dd></div>
             <div><dt>Company</dt><dd>{`${company.role}, `}<a href={company.url} target="_blank" rel="noopener noreferrer">{company.name}</a></dd></div>
+            <div><dt>Work</dt><dd><a href={employer.url} target="_blank" rel="noopener noreferrer">{employer.legalName}</a>{` (${employer.name}) · since ${employer.since}`}</dd></div>
+            <div><dt>Education</dt><dd>{`High school · ${education.locality}, ${education.countryName}`}</dd></div>
             <div><dt>Practice</dt><dd>Web design · Full-stack · Systems</dd></div>
             <div><dt>Languages</dt><dd>English · Arabic interfaces</dd></div>
           </dl>

@@ -41,6 +41,7 @@ test("index.html is prerendered with homepage content and head tags", async () =
 
 test("index.html is a ProfilePage whose single Person matches the visible bio", async () => {
   const html = await read("index.html");
+  const root = rootMarkup(html);
   const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
   assert.equal(blocks.length, 1, "exactly one JSON-LD block");
   const graph = blocks[0]["@graph"];
@@ -63,7 +64,11 @@ test("index.html is a ProfilePage whose single Person matches the visible bio", 
     "https://ai.lounge.ai/@real3adi",
   ]);
   assert.equal(person.image.url, `${site}/mohamed-amin-real3adi.jpg`);
-  assert.equal(person.worksFor["@id"], "https://www.haak-org.com");
+  assert.equal(person.worksFor[0]["@id"], "https://www.haak-org.com");
+  assert.equal(person.worksFor[1].legalName, "Alrawdah Green Sweet Water L.L.C.");
+  assert.equal(person.alumniOf.address.addressLocality, "Aoulouz");
+  assert.match(root, /High school · Aoulouz, Morocco/);
+  assert.match(root, /Alrawdah Green Sweet Water L\.L\.C\.<\/a> \(AR Green\) · since 2024/);
   assert.match(person.description, /co-founder of HAAK Solutions/);
   assert.match(html, /Co-founder, <a href="https:\/\/haak-org\.com\/"/);
   // Every sameAs profile is also a visible rel="me" link, and the headshot is on the page.
