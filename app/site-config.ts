@@ -45,11 +45,13 @@ export const employer = {
   legalName: "Alrawdah Green Sweet Water L.L.C.",
   url: "https://www.argreen.ae/",
   since: "2024",
+  role: "Software Developer",
 } as const;
 
 /** Education as stated by Mohamed Amin — high school only; add nothing beyond what he confirms. */
 export const education = {
-  name: "High school, Aoulouz",
+  name: "Lycée qualifiant Aoulouz",
+  arabicName: "الثانوية التأهيلية أولوز",
   locality: "Aoulouz",
   country: "MA",
   countryName: "Morocco",
@@ -336,11 +338,13 @@ export function buildJsonLd(route: RouteKey = "home", modified = todayIso()) {
           alumniOf: {
             "@type": "HighSchool",
             name: education.name,
+            alternateName: education.arabicName,
             address: { "@type": "PostalAddress", addressLocality: education.locality, addressCountry: education.country },
           },
           hasOccupation: {
-            "@type": "Role",
-            roleName: company.role,
+            "@type": "Occupation",
+            name: employer.role,
+            occupationLocation: { "@type": "City", name: owner.locality },
           },
           email: `mailto:${contact.email}`,
           telephone: contact.phoneE164,
