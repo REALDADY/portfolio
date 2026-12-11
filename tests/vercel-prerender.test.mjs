@@ -138,6 +138,15 @@ for (const page of servicePagesExpected) {
   });
 }
 
+test("llms.txt gives AI agents the profile, services and projects", async () => {
+  const llms = await read("llms.txt");
+  assert.match(llms, /^# Mohamed Amin \(real3adi\)\n/);
+  for (const fact of ["Mohamed Amin Jbari", "محمد امين اجباري", "Born: 2003", "Software Developer at Alrawdah Green Sweet Water L.L.C.", "Co-founder, HAAK Solutions", "Lycée qualifiant Aoulouz", "https://github.com/REALDADY", "/mobile-app-development-dubai", "AR Green"]) {
+    assert.ok(llms.includes(fact), `${fact} in llms.txt`);
+  }
+  assert.doesNotMatch(llms, /undefined/);
+});
+
 test("homepage links to every service page", async () => {
   const root = rootMarkup(await read("index.html"));
   for (const page of servicePagesExpected) assert.match(root, new RegExp(`href="${page.path}"`));

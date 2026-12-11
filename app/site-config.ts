@@ -439,3 +439,43 @@ ${(Object.keys(routeSeo) as RouteKey[]).map((route) => `  <url>
   </url>`).join("\n")}
 </urlset>
 `;
+
+/**
+ * llms.txt (https://llmstxt.org): a plain-Markdown summary for AI agents and
+ * assistants, generated from the same data as the pages so it never drifts.
+ */
+export const llmsTxt = () => {
+  const lines = [
+    `# ${owner.displayName}`,
+    "",
+    `> ${personBio}`,
+    "",
+    "## Facts",
+    "",
+    `- Full name: ${owner.fullName} (Arabic: ${owner.arabicName})`,
+    `- Known online as: ${owner.alternateName}`,
+    `- Born: ${owner.birthYear}`,
+    `- Based in: ${owner.locality}, ${owner.countryName}`,
+    `- Role: ${owner.jobTitle}`,
+    `- Work: ${employer.role} at ${employer.legalName} (${employer.name}), since ${employer.since} — ${employer.url}`,
+    `- Company: ${company.role}, ${company.name} — ${company.url}`,
+    `- Education: ${education.name} (${education.arabicName}), ${education.countryName}`,
+    `- Contact: ${contact.email} · WhatsApp ${contact.phoneDisplay}`,
+    "",
+    "## Profiles",
+    "",
+    `- [Portfolio](${SITE_URL}/): official website`,
+    ...profiles.map((profile) => `- [${profile.label}](${profile.url}): ${profile.handle}`),
+    "",
+    "## Services",
+    "",
+    ...serviceList.map((service) => `- [${service.h1}](${absoluteUrl(service.path)}): ${service.description}`),
+    "",
+    "## Work",
+    "",
+    `- [All ${projects.length} projects](${absoluteUrl("/work")}): websites, mobile apps, business systems, infrastructure and SAP`,
+    ...projects.map((project) => `- [${project.title}](${project.liveUrl ?? `${SITE_URL}/work#case/${project.slug}`}): ${project.shortDescription} Status: ${project.status}.`),
+    "",
+  ];
+  return lines.join("\n");
+};

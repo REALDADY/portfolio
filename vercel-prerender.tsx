@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import Home from "./app/page";
-import { buildHeadTags, robotsTxt, routeSeo, sitemapXml, type RouteKey } from "./app/site-config";
+import { buildHeadTags, llmsTxt, robotsTxt, routeSeo, sitemapXml, type RouteKey } from "./app/site-config";
 
-export { robotsTxt, sitemapXml };
+export { llmsTxt, robotsTxt, sitemapXml };
 
 /**
  * Build-time entry for the Vercel deployment: renders each route to static

@@ -14,6 +14,7 @@ type PrerenderModule = {
   routes: Array<{ route: string; file: string }>;
   renderDocument: (template: string, route: string) => string;
   robotsTxt: () => string;
+  llmsTxt: () => string;
   sitemapXml: () => string;
 };
 
@@ -51,6 +52,8 @@ function prerenderRoutes(): Plugin {
         // Crawl files follow the deployed origin (VITE_SITE_URL), not a hard-coded host.
         await writeFile(path.join(outDir, "robots.txt"), prerender.robotsTxt());
         await writeFile(path.join(outDir, "sitemap.xml"), prerender.sitemapXml());
+        // Plain-Markdown profile for AI agents and assistants (llmstxt.org).
+        await writeFile(path.join(outDir, "llms.txt"), prerender.llmsTxt());
         // GitHub Pages: serve files as-is, no Jekyll processing.
         await writeFile(path.join(outDir, ".nojekyll"), "");
       } finally {
